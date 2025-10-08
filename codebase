@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base href="https://j2lb7th4ktime.ok.kimi.link">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutCraft - Premium Artisanal Peanut Butter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
+    <style>
+        :root {
+            --amber: #D4A574;
+            --brown: #8B4513;
+            --cream: #F5E6D3;
+            --chocolate: #3C2415;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--cream) 0%, #F8F0E5 100%);
+        }
+        
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            background: linear-gradient(135deg, var(--brown), var(--amber));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .flavor-name {
+            font-family: 'Dancing Script', cursive;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(139, 69, 19, 0.15);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--amber), var(--brown));
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(212, 165, 116, 0.4);
+        }
+        
+        .floating-peanuts {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        
+        .peanut {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--amber);
+            border-radius: 50% 20% 50% 20%;
+            opacity: 0.3;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+        
+        .nutrition-chart {
+            width: 100%;
+            height: 300px;
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+        
+        .cart-count {
+            background: var(--brown);
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+        
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-bold" style="color: var(--brown);">NutCraft</h1>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#home" class="text-gray-700 hover:text-amber-600 transition-colors">Home</a>
+                    <a href="#products" class="text-gray-700 hover:text-amber-600 transition-colors">Products</a>
+                    <a href="#nutrition" class="text-gray-700 hover:text-amber-600 transition-colors">Nutrition</a>
+                    <a href="about.html" class="text-gray-700 hover:text-amber-600 transition-colors">About</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="cart-btn" class="relative p-2 text-gray-700 hover:text-amber-600 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9M17 13v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6"></path>
+                        </svg>
+                        <span id="cart-count" class="cart-count absolute -top-2 -right-2">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center pt-16">
+        <div class="floating-peanuts" id="floating-peanuts"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div class="text-center lg:text-left">
+                <h1 class="hero-title text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                    Artisanal<br>
+                    <span class="flavor-name">Peanut Butter</span><br>
+                    Perfected
+                </h1>
+                <p class="text-xl text-gray-600 mb-8 leading-relaxed">
+                    Discover the rich, creamy world of handcrafted peanut butter. Made with premium roasted peanuts and natural ingredients, our artisanal spreads deliver unmatched flavor and nutrition in every spoonful.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                    <button class="btn-primary text-white px-8 py-4 rounded-full text-lg font-semibold" onclick="scrollToProducts()">
+                        Shop Our Collection
+                    </button>
+                    <button class="border-2 border-amber-600 text-amber-600 px-8 py-4 rounded-full text-lg font-semibold hover:bg-amber-600 hover:text-white transition-all" onclick="showNutritionModal()">
+                        Learn Nutrition Facts
+                    </button>
+                </div>
+            </div>
+            
+            <div class="relative">
+                <img src="resources/hero-main.jpg" alt="Premium Peanut Butter Collection" class="w-full h-auto rounded-3xl shadow-2xl">
+                <div class="absolute -top-4 -right-4 bg-white rounded-full p-4 shadow-lg">
+                    <span class="text-2xl">🥜</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Configurator -->
+    <section id="products" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6" style="color: var(--brown);">
+                    Create Your Perfect Blend
+                </h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Mix and match flavors, textures, and sizes to create your ideal peanut butter experience. Each jar is crafted to order with the finest ingredients.
+                </p>
+            </div>
+
+            <!-- Flavor Selector -->
+            <div class="mb-12">
+                <h3 class="text-2xl font-semibold mb-6 text-center" style="color: var(--brown);">Choose Your Flavor</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="flavor-option card-hover bg-white p-6 rounded-2xl border-2 border-transparent cursor-pointer text-center" data-flavor="classic">
+                        <div class="text-4xl mb-3">🥜</div>
+                        <h4 class="font-semibold text-lg mb-2">Classic</h4>
+                        <p class="text-sm text-gray-600">Pure roasted peanut goodness</p>
+                    </div>
+                    <div class="flavor-option card-hover bg-white p-6 rounded-2xl border-2 border-transparent cursor-pointer text-center" data-flavor="honey">
+                        <div class="text-4xl mb-3">🍯</div>
+                        <h4 class="font-semibold text-lg mb-2">Honey Roasted</h4>
+                        <p class="text-sm text-gray-600">Sweet golden honey infusion</p>
+                    </div>
+                    <div class="flavor-option card-hover bg-white p-6 rounded-2xl border-2 border-transparent cursor-pointer text-center" data-flavor="chocolate">
+                        <div class="text-4xl mb-3">🍫</div>
+                        <h4 class="font-semibold text-lg mb-2">Chocolate Swirl</h4>
+                        <p class="text-sm text-gray-600">Rich cocoa marble</p>
+                    </div>
+                    <div class="flavor-option card-hover bg-white p-6 rounded-2xl border-2 border-transparent cursor-pointer text-center" data-flavor="cinnamon">
+                        <div class="text-4xl mb-3">🌟</div>
+                        <h4 class="font-semibold text-lg mb-2">Cinnamon Spice</h4>
+                        <p class="text-sm text-gray-600">Warm autumn spices</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Texture Selector -->
+            <div class="mb-12">
+                <h3 class="text-2xl font-semibold mb-6 text-center" style="color: var(--brown);">Select Your Texture</h3>
+                <div class="flex justify-center space-x-4">
+                    <div class="texture-option card-hover bg-white p-6 rounded-2xl border-2 border-transparent cursor-pointer text-center" data-texture="creamy">
+                        <div class="w-16 h-16 mx-auto mb-3 rounded-full" style="background: linear-gradient(45deg, var(--amber), var(--brown));"></div>
+                        <h4 class="font-semibold text-lg mb-2">Creamy</h4>
+                        <p class="text-sm text-gray-600">Silky smooth perfection</p>
+                    </div>
+                    <div class="texture-option card-hover bg-white p-6 rounded-2xl border-2 border-transparent cursor-pointer text-center" data-texture="crunchy">
+                        <div class="w-16 h-16 mx-auto mb-3 rounded-full flex items-center justify-center" style="background: linear-gradient(45deg, var(--amber), var(--brown));">
+                            <span class="text-white text-xs">⚡</span>
+                        </div>
+                        <h4 class="font-semibold text-lg mb-2">Crunchy</h4>
+                        <p class="text-sm text-gray-600">Packed with peanut pieces</p>
+                    </div>
+                    <div class="texture-option card-hover bg-white p-6 rounded-2xl border-2 border-transparent cursor-pointer text-center" data-texture="extra-crunchy">
+                        <div class="w-16 h-16 mx-auto mb-3 rounded-full flex items-center justify-center" style="background: linear-gradient(45deg, var(--amber), var(--brown));">
+                            <span class="text-white text-xs">💥</span>
+                        </div>
+                        <h4 class="font-semibold text-lg mb-2">Extra Crunchy</h4>
+                        <p class="text-sm text-gray-600">Maximum crunch factor</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Size Selector -->
+            <div class="mb-12">
+                <h3 class="text-2xl font-semibold mb-6 text-center" style="color: var(--brown);">Choose Your Size</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="size-option card-hover bg-white p-6 rounded-2xl border-2 border-transparent cursor-pointer text-center" data-size="small" data-price="8.99">
+                        <div class="w-12 h-20 mx-auto mb-4 rounded-lg" style="background: linear-gradient(45deg, var(--amber), var(--brown));"></div>
+                        <h4 class="font-semibold text-lg mb-2">Small (12oz)</h4>
+                        <p class="text-2xl font-bold mb-2" style="color: var(--brown);">$8.99</p>
+                        <p class="text-sm text-gray-600">Perfect for trying</p>
+                    </div>
+                    <div class="size-option card-hover bg-white p-6 rounded-2xl border-2 border-transparent cursor-pointer text-center" data-size="medium" data-price="14.99">
+                        <div class="w-16 h-24 mx-auto mb-4 rounded-lg" style="background: linear-gradient(45deg, var(--amber), var(--brown));"></div>
+                        <h4 class="font-semibold text-lg mb-2">Medium (18oz)</h4>
+                        <p class="text-2xl font-bold mb-2" style="color: var(--brown);">$14.99</p>
+                        <p class="text-sm text-gray-600">Most popular choice</p>
+                        <span class="inline-block bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full mt-2">Best Value</span>
+                    </div>
+                    <div class="size-option card-hover bg-white p-6 rounded-2xl border-2 border-transparent cursor-pointer text-center" data-size="family" data-price="24.99">
+                        <div class="w-20 h-28 mx-auto mb-4 rounded-lg" style="background: linear-gradient(45deg, var(--amber), var(--brown));"></div>
+                        <h4 class="font-semibold text-lg mb-2">Family (28oz)</h4>
+                        <p class="text-2xl font-bold mb-2" style="color: var(--brown);">$24.99</p>
+                        <p class="text-sm text-gray-600">Great for families</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Preview -->
+            <div class="text-center">
+                <div class="bg-white p-8 rounded-3xl shadow-lg max-w-md mx-auto">
+                    <div class="w-32 h-40 mx-auto mb-6 rounded-2xl" style="background: linear-gradient(45deg, var(--amber), var(--brown));"></div>
+                    <h3 class="text-2xl font-bold mb-2" style="color: var(--brown);">Your Selection</h3>
+                    <div class="text-lg text-gray-600 mb-4">
+                        <span id="selected-flavor">Classic</span> • 
+                        <span id="selected-texture">Creamy</span> • 
+                        <span id="selected-size">Medium</span>
+                    </div>
+                    <div class="text-3xl font-bold mb-6" style="color: var(--brown);">$<span id="selected-price">14.99</span></div>
+                    <button id="add-to-cart" class="btn-primary text-white px-8 py-4 rounded-full text-lg font-semibold w-full">
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products Carousel -->
+    <section class="py-20" style="background: var(--cream);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6" style="color: var(--brown);">
+                    Customer Favorites
+                </h2>
+                <p class="text-xl text-gray-600">
+                    Discover our most loved peanut butter varieties
+                </p>
+            </div>
+
+            <div class="splide" id="products-carousel">
+                <div class="splide__track">
+                    <ul class="splide__list">
+                        <li class="splide__slide">
+                            <div class="bg-white rounded-3xl p-8 shadow-lg card-hover">
+                                <img src="resources/peanut-butter-spread.jpg" alt="Honey Roasted Peanut Butter" class="w-full h-48 object-cover rounded-2xl mb-6">
+                                <h3 class="text-2xl font-bold mb-3" style="color: var(--brown);">Honey Roasted Dream</h3>
+                                <p class="text-gray-600 mb-4">Premium peanuts roasted with golden honey for the perfect sweet and salty balance.</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-2xl font-bold" style="color: var(--brown);">$12.99</span>
+                                    <button class="btn-primary text-white px-6 py-2 rounded-full" onclick="addToCart('honey-roasted', 12.99)">Add to Cart</button>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="bg-white rounded-3xl p-8 shadow-lg card-hover">
+                                <img src="resources/ingredients.jpg" alt="Chocolate Swirl Peanut Butter" class="w-full h-48 object-cover rounded-2xl mb-6">
+                                <h3 class="text-2xl font-bold mb-3" style="color: var(--brown);">Chocolate Marble</h3>
+                                <p class="text-gray-600 mb-4">Rich dark chocolate swirled into creamy peanut butter for an indulgent treat.</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-2xl font-bold" style="color: var(--brown);">$15.99</span>
+                                    <button class="btn-primary text-white px-6 py-2 rounded-full" onclick="addToCart('chocolate-marble', 15.99)">Add to Cart</button>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="bg-white rounded-3xl p-8 shadow-lg card-hover">
+                                <div class="w-full h-48 rounded-2xl mb-6 flex items-center justify-center" style="background: linear-gradient(45deg, var(--amber), var(--brown));">
+                                    <span class="text-6xl">🌟</span>
+                                </div>
+                                <h3 class="text-2xl font-bold mb-3" style="color: var(--brown);">Cinnamon Spice</h3>
+                                <p class="text-gray-600 mb-4">Warm cinnamon and spices blended with roasted peanuts for a cozy flavor experience.</p>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-2xl font-bold" style="color: var(--brown);">$13.99</span>
+                                    <button class="btn-primary text-white px-6 py-2 rounded-full" onclick="addToCart('cinnamon-spice', 13.99)">Add to Cart</button>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Nutrition Section -->
+    <section id="nutrition" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6" style="color: var(--brown);">
+                    Nutrition That Nourishes
+                </h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Our peanut butter isn't just delicious—it's packed with essential nutrients that fuel your body and support your health goals.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <div class="nutrition-chart" id="nutrition-chart"></div>
+                </div>
+                <div class="space-y-8">
+                    <div class="flex items-start space-x-4">
+                        <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background: var(--amber);">
+                            <span class="text-white font-bold">💪</span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2" style="color: var(--brown);">High Protein</h3>
+                            <p class="text-gray-600">7g of plant-based protein per serving helps build and repair muscles while keeping you satisfied longer.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-4">
+                        <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background: var(--amber);">
+                            <span class="text-white font-bold">❤️</span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2" style="color: var(--brown);">Heart-Healthy Fats</h3>
+                            <p class="text-gray-600">Rich in monounsaturated and polyunsaturated fats that support cardiovascular health and reduce inflammation.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-4">
+                        <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background: var(--amber);">
+                            <span class="text-white font-bold">🧠</span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2" style="color: var(--brown);">Brain-Boosting Nutrients</h3>
+                            <p class="text-gray-600">Packed with vitamin E, B vitamins, and healthy fats that support cognitive function and brain health.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Shopping Cart Modal -->
+    <div id="cart-modal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold" style="color: var(--brown);">Shopping Cart</h2>
+                <button onclick="closeCartModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <div id="cart-items" class="space-y-4 mb-6">
+                <!-- Cart items will be populated here -->
+            </div>
+            <div class="border-t pt-4">
+                <div class="flex justify-between items-center text-xl font-bold mb-4" style="color: var(--brown);">
+                    <span>Total:</span>
+                    <span>$<span id="cart-total">0.00</span></span>
+                </div>
+                <button class="btn-primary text-white px-8 py-3 rounded-full w-full text-lg font-semibold">
+                    Proceed to Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nutrition Facts Modal -->
+    <div id="nutrition-modal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold" style="color: var(--brown);">Nutrition Facts</h2>
+                <button onclick="closeNutritionModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <div class="space-y-4">
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <h3 class="font-semibold mb-2">Per 2 tbsp (32g) Serving:</h3>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div>Calories: 190</div>
+                        <div>Protein: 7g</div>
+                        <div>Total Fat: 16g</div>
+                        <div>Fiber: 2g</div>
+                        <div>Carbs: 8g</div>
+                        <div>Sugar: 3g</div>
+                    </div>
+                </div>
+                <div class="text-sm text-gray-600">
+                    <p><strong>Ingredients:</strong> Dry roasted peanuts, sea salt</p>
+                    <p><strong>Contains:</strong> Peanuts</p>
+                    <p class="mt-2">Made in a facility that processes tree nuts and soy.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-12" style="background: var(--chocolate);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h3 class="text-2xl font-bold text-white mb-4">NutCraft</h3>
+            <p class="text-gray-300 mb-6">Crafting premium peanut butter with passion and purpose since 2020.</p>
+            <p class="text-gray-400 text-sm">&copy; 2024 NutCraft. All rights reserved. Made with ❤️ and lots of peanuts.</p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>
